@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title></title>
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
+<style>
+  body{margin:0;padding:0;background:#F4F2EE;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;}
+  table{border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;}
+  img{border:0;line-height:100%;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic;}
+  a{color:#0D9488;}
+  .px{padding-left:40px;padding-right:40px;}
+  @media only screen and (max-width:600px){
+    .container{width:100%!important;}
+    .px{padding-left:24px!important;padding-right:24px!important;}
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#F4F2EE;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#F4F2EE;">Thanks for your order — here's your summary.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F2EE;">
+  <tr><td align="center" style="padding:32px 12px;">
+    <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#FFFFFF;border:1px solid #E7E3DB;border-radius:14px;overflow:hidden;">
+      <!-- accent bar -->
+      <tr><td style="height:4px;line-height:4px;font-size:4px;background:#0D9488;">&nbsp;</td></tr>
+      <!-- logo -->
+      <tr><td align="center" class="px" style="padding:32px 40px 8px 40px;">
+        <a href="https://www.infinitybiolabs.com" target="_blank"><img src="https://api.infinitybiolabs.com/media/email/logo.png" width="180" alt="InfinityBio Labs" style="display:block;width:180px;max-width:180px;height:auto;"></a>
+      </td></tr>
+      <!-- body -->
+      <tr><td class="px" style="padding:16px 40px 8px 40px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+        <h1 style="margin:8px 0 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:24px;line-height:1.25;font-weight:700;color:#191919;">Thank you for your order</h1><p style="margin:0 0 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#3A3A3A;">We've received your order and it's being processed. Here's a summary of what you ordered.</p>{{#if order.order_details_url}}<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="left" style="margin:8px 0 20px;"><tr><td align="center" bgcolor="#191919" style="border-radius:9px;"><a href="{{order.order_details_url}}" target="_blank" style="display:inline-block;padding:14px 30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;line-height:1;color:#ffffff;text-decoration:none;border-radius:9px;">View your order</a></td></tr></table><div style="clear:both;"></div>{{/if}}<p style="margin:18px 0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#6B6B6B;">Order summary</p>
+<table cellpadding="0" cellspacing="0" width="100%" border="0" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#191919;width:100%;border:none;margin:0 0 4px;">
+  <thead>
+    <tr>
+      <th align="left"  style="padding:8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6B6B6B;border-bottom:2px solid #191919;">Item</th>
+      <th align="right" style="padding:8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6B6B6B;border-bottom:2px solid #191919;">Qty</th>
+      <th align="right" style="padding:8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6B6B6B;border-bottom:2px solid #191919;">Unit</th>
+      <th align="right" style="padding:8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6B6B6B;border-bottom:2px solid #191919;">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{#each order.lines}}
+    <tr>
+      {{#if variant_name}}
+      <td align="left" style="padding:10px 6px;border-bottom:1px solid #EDEBE5;">{{product_name}} <span style="color:#6B6B6B;">({{variant_name}})</span></td>
+      {{else}}
+      <td align="left" style="padding:10px 6px;border-bottom:1px solid #EDEBE5;">{{product_name}}</td>
+      {{/if}}
+      <td align="right" style="padding:10px 6px;border-bottom:1px solid #EDEBE5;">{{quantity}}</td>
+      <td align="right" style="padding:10px 6px;border-bottom:1px solid #EDEBE5;white-space:nowrap;">{{price unit_price_net_amount unit_price_gross_amount ../order.currency display_gross=../order.display_gross_prices}}</td>
+      <td align="right" style="padding:10px 6px;border-bottom:1px solid #EDEBE5;white-space:nowrap;">{{price total_net_amount total_gross_amount ../order.currency display_gross=../order.display_gross_prices}}</td>
+    </tr>
+    {{/each}}
+  </tbody>
+</table>
+
+<table cellpadding="0" cellspacing="0" width="100%" border="0" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#191919;width:100%;margin:6px 0 20px;">
+  <tr><td align="right" style="padding:4px 6px;color:#6B6B6B;">Subtotal</td>
+      <td align="right" style="padding:4px 6px;width:120px;white-space:nowrap;">{{price order.subtotal_net_amount order.subtotal_gross_amount order.currency display_gross=order.display_gross_prices}}</td></tr>
+  <tr><td align="right" style="padding:4px 6px;color:#6B6B6B;">Shipping</td>
+      <td align="right" style="padding:4px 6px;white-space:nowrap;">{{price order.shipping_price_net_amount order.shipping_price_gross_amount order.currency display_gross=order.display_gross_prices}}</td></tr>
+  <tr><td align="right" style="padding:4px 6px;color:#6B6B6B;">{{#if order.display_gross_prices}}Taxes (included){{else}}Taxes{{/if}}</td>
+      <td align="right" style="padding:4px 6px;white-space:nowrap;">{{price order.tax_amount order.tax_amount order.currency display_gross=order.display_gross_prices}}</td></tr>
+  {{#if order.voucher_discount}}
+  <tr><td align="right" style="padding:4px 6px;color:#0D9488;">Discount</td>
+      <td align="right" style="padding:4px 6px;white-space:nowrap;color:#0D9488;">{{price order.voucher_discount.amount_value order.voucher_discount.amount_value order.currency display_gross=order.display_gross_prices}}</td></tr>
+  {{/if}}
+  <tr><td align="right" style="padding:10px 6px 0;border-top:2px solid #191919;font-weight:700;font-size:16px;">Total</td>
+      <td align="right" style="padding:10px 6px 0;border-top:2px solid #191919;font-weight:700;font-size:16px;white-space:nowrap;">{{price order.total_net_amount order.total_gross_amount order.currency display_gross=order.display_gross_prices}}</td></tr>
+</table>
+
+<table cellpadding="0" cellspacing="0" width="100%" border="0" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;color:#3A3A3A;width:100%;margin:0 0 8px;">
+  <tr>
+    <td valign="top" width="50%" style="padding:0 12px 0 0;">
+      <p style="margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6B6B6B;">Billing address</p>
+      {{#if order.billing_address}}<div style="line-height:1.5;">{{format_address order.billing_address}}</div>{{else}}<div style="color:#6B6B6B;">No billing address</div>{{/if}}
+    </td>
+    <td valign="top" width="50%" style="padding:0 0 0 12px;">
+      <p style="margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6B6B6B;">Shipping address</p>
+      {{#if order.shipping_address}}<div style="line-height:1.5;">{{format_address order.shipping_address}}</div>{{else}}<div style="color:#6B6B6B;">No shipping required</div>{{/if}}
+    </td>
+  </tr>
+</table>
+{{#if order}}<div style="display:none;max-height:0;overflow:hidden;"><script type="application/ld+json">{{{{raw}}}}{{schema_markup}}{{{{/raw}}}}</script></div>{{/if}}
+      </td></tr>
+      <!-- footer -->
+      <tr><td style="height:1px;line-height:1px;font-size:1px;background:#E7E3DB;">&nbsp;</td></tr>
+      <tr><td class="px" align="center" style="padding:24px 40px 32px 40px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+        <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#191919;">InfinityBio Labs</p>
+        <p style="margin:0 0 12px;font-size:12px;color:#6B6B6B;">Premium research peptides &amp; biotech compounds</p>
+        <p style="margin:0 0 4px;font-size:12px;color:#6B6B6B;">
+          <a href="https://www.infinitybiolabs.com" target="_blank" style="color:#0D9488;text-decoration:none;">www.infinitybiolabs.com</a>
+        </p>
+        <p style="margin:8px 0 0;font-size:11px;color:#6B6B6B;">This is an automatically generated message — please do not reply to this email.</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

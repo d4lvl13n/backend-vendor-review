@@ -1,0 +1,161 @@
+services:
+  # ── Saleor API ─────────────────────────────────────────────
+  api:
+    image: ghcr.io/saleor/saleor:3.22
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+    networks:
+      - saleor-backend-tier
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/health/\")'"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    volumes:
+      - saleor-media:/app/media
+    env_file:
+      - common.prod.env
+      - backend.prod.env
+    environment:
+      DASHBOARD_URL: ${DASHBOARD_URL}
+      STOREFRONT_URL: ${STOREFRONT_URL}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      ALLOWED_CLIENT_HOSTS: ${ALLOWED_HOSTS}
+      RSA_PRIVATE_KEY: ${RSA_PRIVATE_KEY}
+
+  # ── Celery Worker ──────────────────────────────────────────
+  worker:
+    image: ghcr.io/saleor/saleor:3.22
+    command: celery -A saleor --app=saleor.celeryconf:app worker --loglevel=info -B
+    restart: unless-stopped
+    networks:
+      - saleor-backend-tier
+    env_file:
+      - common.prod.env
+      - backend.prod.env
+    depends_on:
+      cache:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A saleor inspect ping --timeout 10"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+    volumes:
+      - saleor-media:/app/media
+    environment:
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      ALLOWED_CLIENT_HOSTS: ${ALLOWED_HOSTS}
+      RSA_PRIVATE_KEY: ${RSA_PRIVATE_KEY}
+
+  # ── Storefront (Next.js) ───────────────────────────────────
+  # Built on server — start with: docker compose --profile frontend up -d
+  storefront:
+    image: infinitybio-storefront:latest
+    pull_policy: never
+    profiles: ["frontend"]
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    networks:
+      - saleor-backend-tier
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/ > /dev/null 2>&1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    volumes:
+      - storefront-data:/app/data
+    environment:
+      - NEXT_PUBLIC_SALEOR_API_URL=${SALEOR_API_URL}
+      - NEXT_PUBLIC_STOREFRONT_URL=${STOREFRONT_URL}
+      - STOREFRONT_URL=${STOREFRONT_URL}
+      - NEXT_PUBLIC_DEFAULT_CHANNEL=${NEXT_PUBLIC_DEFAULT_CHANNEL:-us-us}
+      - SALEOR_API_URL=http://api:8000/graphql/
+      - SALEOR_WEBHOOK_SECRET=${SALEOR_WEBHOOK_SECRET:-}
+      - AFFILIATE_ADMIN_SECRET=${AFFILIATE_ADMIN_SECRET:-}
+      - AFFILIATE_DB_PATH=/app/data/affiliate.db
+      - FEED_CHANNEL=${FEED_CHANNEL:-us-us}
+      - FEED_ITEM_ID_SOURCE=${FEED_ITEM_ID_SOURCE:-variant_id}
+      - FEED_BRAND_NAME=${FEED_BRAND_NAME:-InfinityBio}
+      - PORT=3000
+
+  # ── Dashboard ──────────────────────────────────────────────
+  # Built on server — start with: docker compose --profile frontend up -d
+  dashboard:
+    image: infinitybio-dashboard:latest
+    pull_policy: never
+    profiles: ["frontend"]
+    ports:
+      - "127.0.0.1:9000:80"
+    restart: unless-stopped
+    networks:
+      - saleor-backend-tier
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/ > /dev/null 2>&1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # ── Postgres ───────────────────────────────────────────────
+  db:
+    image: library/postgres:15-alpine
+    restart: unless-stopped
+    networks:
+      - saleor-backend-tier
+    volumes:
+      - saleor-db:/var/lib/postgresql/data
+      - ./backups:/backups
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=saleor
+    # No port exposed in production
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d saleor"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ── Cache (Valkey/Redis) ───────────────────────────────────
+  cache:
+    image: valkey/valkey:8.1-alpine
+    restart: unless-stopped
+    networks:
+      - saleor-backend-tier
+    volumes:
+      - saleor-cache:/data
+    # No port exposed in production
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  saleor-db:
+    driver: local
+  saleor-cache:
+    driver: local
+  saleor-media:
+    driver: local
+  storefront-data:
+    driver: local
+
+networks:
+  saleor-backend-tier:
+    driver: bridge

@@ -1,0 +1,11 @@
+.idea
+.env
+.env.prod
+*.prod.env
+*.bak
+*.pem
+backups/
+dashboard-src/catalog/
+__pycache__/
+.claude/
+Order-*.csv

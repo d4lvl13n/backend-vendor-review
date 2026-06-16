@@ -1,0 +1,70 @@
+name: Deploy to Hetzner
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      service:
+        description: 'Service to deploy (leave empty for all)'
+        required: false
+        default: ''
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Hetzner
+        uses: appleboy/ssh-action@v1
+        env:
+          BACKEND_PROD_ENV: ${{ secrets.BACKEND_PROD_ENV }}
+          COMMON_PROD_ENV: ${{ secrets.COMMON_PROD_ENV }}
+          DOT_ENV_PROD: ${{ secrets.DOT_ENV_PROD }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+        with:
+          host: ${{ secrets.HETZNER_HOST }}
+          username: ${{ secrets.HETZNER_USER }}
+          key: ${{ secrets.HETZNER_SSH_KEY }}
+          envs: BACKEND_PROD_ENV,COMMON_PROD_ENV,DOT_ENV_PROD,GH_PAT
+          script: |
+            set -e
+
+            REPO_DIR="/opt/saleor"
+            COMPOSE_FILE="docker-compose.prod.yml"
+            SERVICE="${{ github.event.inputs.service }}"
+            REPO_URL="https://${GH_PAT}@github.com/${{ github.repository }}.git"
+
+            # First-time setup: clone repo if not present
+            if [ ! -d "$REPO_DIR" ]; then
+              echo "==> First deploy — cloning repo..."
+              git clone "$REPO_URL" "$REPO_DIR"
+            else
+              cd "$REPO_DIR"
+              git remote set-url origin "$REPO_URL"
+              git pull origin main
+            fi
+
+            cd "$REPO_DIR"
+
+            # Only write env files on first deploy — never overwrite existing
+            [ -f "$REPO_DIR/backend.prod.env" ] || echo "$BACKEND_PROD_ENV" > "$REPO_DIR/backend.prod.env"
+            [ -f "$REPO_DIR/common.prod.env" ]  || echo "$COMMON_PROD_ENV"  > "$REPO_DIR/common.prod.env"
+            [ -f "$REPO_DIR/.env.prod" ]        || echo "$DOT_ENV_PROD"     > "$REPO_DIR/.env.prod"
+
+            # Symlink .env for docker compose
+            ln -sf .env.prod .env
+
+            # Deploy
+            if [ -n "$SERVICE" ]; then
+              echo "==> Deploying: $SERVICE"
+              docker compose -f "$COMPOSE_FILE" --env-file .env.prod pull "$SERVICE" 2>/dev/null || true
+              docker compose -f "$COMPOSE_FILE" --env-file .env.prod up -d --no-deps "$SERVICE"
+            else
+              echo "==> Deploying all services..."
+              docker compose -f "$COMPOSE_FILE" --env-file .env.prod pull 2>/dev/null || true
+              docker compose -f "$COMPOSE_FILE" --env-file .env.prod up -d
+            fi
+
+            docker image prune -f
+            echo "==> Deploy complete:"
+            docker compose -f "$COMPOSE_FILE" --env-file .env.prod ps
